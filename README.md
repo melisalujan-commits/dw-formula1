@@ -1,6 +1,6 @@
-# DW Formula 1 – Proyecto Final (modalidad individual)
+# DW Formula 1 – Proyecto Final 
 
-Terraform crea la infraestructura; Data Factory se construye a mano (ver la guía).
+Terraform crea la infraestructura; Data Factory se construye a mano 
 
 | Recurso | Nombre |
 |---|---|
