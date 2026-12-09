@@ -1,0 +1,9 @@
+# Copia este archivo como terraform.tfvars y completa tus datos.
+# terraform.tfvars NO se sube a GitHub (está en .gitignore).
+subscription_id    = "<id de tu suscripción>"
+client_id          = "<application (client) id del service principal>"
+client_secret      = "<secreto NUEVO del service principal>"
+tenant_id          = "<directory (tenant) id>"
+sufijo             = "78321908"
+sql_admin_login    = "mishel"
+sql_admin_password = "<contraseña segura, ej. F1-Ucb#2026x>"
