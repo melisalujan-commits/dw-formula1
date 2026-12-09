@@ -1,0 +1,7 @@
+# Terraform: estado y credenciales (contienen contraseñas en texto plano)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
