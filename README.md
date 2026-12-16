@@ -1,4 +1,4 @@
-# DW Formula 1 – Proyecto Final 
+# DW Formula 1 
 
 Terraform crea la infraestructura; Data Factory se construye a mano 
 
