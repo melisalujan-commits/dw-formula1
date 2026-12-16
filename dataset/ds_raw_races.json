@@ -1,0 +1,101 @@
+{
+	"name": "ds_raw_races",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_blob_raw",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "raw"
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobStorageLocation",
+				"fileName": "races.csv",
+				"folderPath": "formula1",
+				"container": "raw"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\"",
+			"firstRowAsHeader": true,
+			"nullValue": "\\N",
+			"quoteChar": "\""
+		},
+		"schema": [
+			{
+				"name": "raceId",
+				"type": "String"
+			},
+			{
+				"name": "year",
+				"type": "String"
+			},
+			{
+				"name": "round",
+				"type": "String"
+			},
+			{
+				"name": "circuitId",
+				"type": "String"
+			},
+			{
+				"name": "name",
+				"type": "String"
+			},
+			{
+				"name": "date",
+				"type": "String"
+			},
+			{
+				"name": "time",
+				"type": "String"
+			},
+			{
+				"name": "url",
+				"type": "String"
+			},
+			{
+				"name": "fp1_date",
+				"type": "String"
+			},
+			{
+				"name": "fp1_time",
+				"type": "String"
+			},
+			{
+				"name": "fp2_date",
+				"type": "String"
+			},
+			{
+				"name": "fp2_time",
+				"type": "String"
+			},
+			{
+				"name": "fp3_date",
+				"type": "String"
+			},
+			{
+				"name": "fp3_time",
+				"type": "String"
+			},
+			{
+				"name": "quali_date",
+				"type": "String"
+			},
+			{
+				"name": "quali_time",
+				"type": "String"
+			},
+			{
+				"name": "sprint_date",
+				"type": "String"
+			},
+			{
+				"name": "sprint_time",
+				"type": "String"
+			}
+		]
+	}
+}
