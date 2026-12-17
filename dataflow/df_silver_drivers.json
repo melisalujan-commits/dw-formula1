@@ -1,0 +1,106 @@
+{
+	"name": "df_silver_drivers",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_bronze_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "srcDrivers"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_silver_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "sinkSilverDrivers"
+				}
+			],
+			"transformations": [
+				{
+					"name": "limpiar"
+				},
+				{
+					"name": "select1"
+				},
+				{
+					"name": "quitarDupicados"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driverId as string,",
+				"          driverRef as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as string,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> srcDrivers",
+				"srcDrivers derive(driver_id = toInteger(trim(driverId)),",
+				"          driver_ref = lower(trim(driverRef)),",
+				"          permanent_number = toInteger(trim(number)),",
+				"          driver_code = iif(isNull(code) || length(trim(code)) != 3, toString(null()), upper(trim(code))),",
+				"          forename_ = iif(trim(forename) == upper(trim(forename)) || trim(forename) == lower(trim(forename)), initCap(lower(trim(forename))), trim(forename)),",
+				"          surname_ = iif(trim(surname) == upper(trim(surname)) || trim(surname) == lower(trim(surname)), initCap(lower(trim(surname))), trim(surname)),",
+				"          dob_ = case(regexMatch(trim(dob), '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'), toDate(trim(dob), 'yyyy-MM-dd'), regexMatch(trim(dob), '^[0-9]{4}/[0-9]{2}/[0-9]{2}$'), toDate(trim(dob), 'yyyy/MM/dd'), regexMatch(trim(dob), '^[0-9]{2}/[0-9]{2}/[0-9]{4}$'), toDate(trim(dob), 'dd/MM/yyyy'), regexMatch(trim(dob), '^[0-9]{2}-[0-9]{2}-[0-9]{4}$'), toDate(trim(dob), 'MM-dd-yyyy'), regexMatch(trim(dob), '^[0-9]{2}-[A-Za-z]{3}-[0-9]{4}$'), toDate(trim(dob), 'dd-MMM-yyyy'), toDate(null())),",
+				"          nationality_ = iif(isNull(nationality) || trim(nationality) == '' || upper(trim(nationality)) == 'NULL' || upper(trim(nationality)) == 'N/A', 'Unknown', trim(nationality))) ~> limpiar",
+				"limpiar select(mapColumn(",
+				"          driver_id,",
+				"          driver_ref,",
+				"          permanent_number,",
+				"          driver_code,",
+				"          forename = forename_,",
+				"          surname = surname_,",
+				"          dob = dob_,",
+				"          nationality = nationality_",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 aggregate(groupBy(driver_id),",
+				"     driver_ref = first(driver_ref),",
+				"          permanent_number = first(permanent_number),",
+				"          driver_code = first(driver_code),",
+				"          forename = first(forename),",
+				"          surname = first(surname),",
+				"          dob = first(dob),",
+				"          nationality = first(nationality)) ~> quitarDupicados",
+				"quitarDupicados sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as integer,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sinkSilverDrivers"
+			]
+		}
+	}
+}

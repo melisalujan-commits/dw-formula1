@@ -1,0 +1,105 @@
+{
+	"name": "df_silver_races",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_bronze_races",
+						"type": "DatasetReference"
+					},
+					"name": "srcRaces"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "sinkSilverRaces"
+				}
+			],
+			"transformations": [
+				{
+					"name": "limpiar"
+				},
+				{
+					"name": "fechaValida"
+				},
+				{
+					"name": "select1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          year as string,",
+				"          round as string,",
+				"          circuitId as string,",
+				"          name as string,",
+				"          date as string,",
+				"          time as string,",
+				"          url as string,",
+				"          fp1_date as string,",
+				"          fp1_time as string,",
+				"          fp2_date as string,",
+				"          fp2_time as string,",
+				"          fp3_date as string,",
+				"          fp3_time as string,",
+				"          quali_date as string,",
+				"          quali_time as string,",
+				"          sprint_date as string,",
+				"          sprint_time as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> srcRaces",
+				"srcRaces derive(race_id = toInteger(trim(raceId)),",
+				"          season_year = toInteger(trim(year)),",
+				"          round_number = toInteger(trim(round)),",
+				"          circuit_id = toInteger(trim(circuitId)),",
+				"          race_name = iif(trim(name) == upper(trim(name)) || trim(name) == lower(trim(name)), initCap(lower(trim(name))), trim(name)),",
+				"          race_date = case(regexMatch(trim(date), '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'), toDate(trim(date), 'yyyy-MM-dd'), regexMatch(trim(date), '^[0-9]{4}/[0-9]{2}/[0-9]{2}$'), toDate(trim(date), 'yyyy/MM/dd'), regexMatch(trim(date), '^[0-9]{2}/[0-9]{2}/[0-9]{4}$'), toDate(trim(date), 'dd/MM/yyyy'), regexMatch(trim(date), '^[0-9]{2}-[0-9]{2}-[0-9]{4}$'), toDate(trim(date), 'MM-dd-yyyy'), regexMatch(trim(date), '^[0-9]{2}-[A-Za-z]{3}-[0-9]{4}$'), toDate(trim(date), 'dd-MMM-yyyy'), toDate(null())),",
+				"          race_time = trim({time})) ~> limpiar",
+				"limpiar filter(!isNull(race_date)) ~> fechaValida",
+				"fechaValida select(mapColumn(",
+				"          race_id,",
+				"          season_year,",
+				"          round_number,",
+				"          circuit_id,",
+				"          race_name,",
+				"          race_date,",
+				"          race_time",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          season_year as integer,",
+				"          round_number as integer,",
+				"          circuit_id as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sinkSilverRaces"
+			]
+		}
+	}
+}

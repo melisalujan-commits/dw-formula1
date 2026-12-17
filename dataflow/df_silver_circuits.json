@@ -21,7 +21,7 @@
 						"referenceName": "ds_silver_circuits",
 						"type": "DatasetReference"
 					},
-					"name": "sinkSiverCircuits"
+					"name": "sinkSilverCircuits"
 				}
 			],
 			"transformations": [
@@ -57,11 +57,11 @@
 				"          longitude = toDecimal(trim(lng), 9, 6),",
 				"          altitude_m = toInteger(trim(alt))) ~> limpiar",
 				"limpiar select(mapColumn(",
-				"          circuit_Id,",
+				"          circuit_id = circuit_Id,",
 				"          circuit_ref,",
 				"          circuit_name,",
-				"          location_,",
-				"          country_,",
+				"          location = location_,",
+				"          country = country_,",
 				"          latitude,",
 				"          longitude,",
 				"          altitude_m",
@@ -88,7 +88,7 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sinkSiverCircuits"
+				"     errorHandlingOption: 'stopOnFirstError') ~> sinkSilverCircuits"
 			]
 		}
 	}
