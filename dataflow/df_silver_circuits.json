@@ -39,7 +39,12 @@
 				"     format: 'table') ~> srcCircuits",
 				"srcCircuits derive(circuit_Id = toInteger(trim(circuitId)),",
 				"          circuit_ref = lower(trim(circuitRef)),",
-				"          circuit_name = ERROR_FUNCTION('')) ~> limpiar"
+				"          circuit_name = iif(trim(name) == upper(trim(name)) || trim(name) == lower(trim(name)), initCap(lower(trim(name))), trim(name)),",
+				"          location_ = iif(trim(location) == upper(trim(location)) || trim(location) == lower(trim(location)), initCap(lower(trim(location))), trim(location)),",
+				"          country_ = case(trim(country) == 'UK', 'United Kingdom', trim(country) == 'USA', 'United States', trim(country) == 'UAE', 'United Arab Emirates', trim(country) == 'Korea', 'South Korea', trim(country) == upper(trim(country)) && length(trim(country)) > 3, initCap(lower(trim(country))), trim(country)),",
+				"          latitude = toDecimal(trim(lat), 9, 6),",
+				"          longitude = toDecimal(trim(lng), 9, 6),",
+				"          altitude_m = toInteger(trim(alt))) ~> limpiar"
 			]
 		}
 	}
