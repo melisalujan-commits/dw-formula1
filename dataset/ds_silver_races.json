@@ -1,0 +1,52 @@
+{
+	"name": "ds_silver_races",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_sql_dw_formula_1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "silver"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "race_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "season_year",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "round_number",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "circuit_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "race_name",
+				"type": "varchar"
+			},
+			{
+				"name": "race_date",
+				"type": "date"
+			},
+			{
+				"name": "race_time",
+				"type": "varchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "silver",
+			"table": "races"
+		}
+	}
+}
