@@ -15,10 +15,21 @@
 					"name": "srcCircuits"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_silver_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "sinkSiverCircuits"
+				}
+			],
 			"transformations": [
 				{
 					"name": "limpiar"
+				},
+				{
+					"name": "select1"
 				}
 			],
 			"scriptLines": [
@@ -44,7 +55,40 @@
 				"          country_ = case(trim(country) == 'UK', 'United Kingdom', trim(country) == 'USA', 'United States', trim(country) == 'UAE', 'United Arab Emirates', trim(country) == 'Korea', 'South Korea', trim(country) == upper(trim(country)) && length(trim(country)) > 3, initCap(lower(trim(country))), trim(country)),",
 				"          latitude = toDecimal(trim(lat), 9, 6),",
 				"          longitude = toDecimal(trim(lng), 9, 6),",
-				"          altitude_m = toInteger(trim(alt))) ~> limpiar"
+				"          altitude_m = toInteger(trim(alt))) ~> limpiar",
+				"limpiar select(mapColumn(",
+				"          circuit_Id,",
+				"          circuit_ref,",
+				"          circuit_name,",
+				"          location_,",
+				"          country_,",
+				"          latitude,",
+				"          longitude,",
+				"          altitude_m",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sinkSiverCircuits"
 			]
 		}
 	}
