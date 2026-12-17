@@ -1,0 +1,46 @@
+{
+	"name": "df_silver_circuits",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_bronze_curcuits",
+						"type": "DatasetReference"
+					},
+					"name": "srcCircuits"
+				}
+			],
+			"sinks": [],
+			"transformations": [
+				{
+					"name": "limpiar"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          circuitId as string,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as string,",
+				"          lng as string,",
+				"          alt as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> srcCircuits",
+				"srcCircuits derive(circuit_Id = toInteger(trim(circuitId)),",
+				"          circuit_ref = lower(trim(circuitRef)),",
+				"          circuit_name = ERROR_FUNCTION('')) ~> limpiar"
+			]
+		}
+	}
+}
