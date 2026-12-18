@@ -35,7 +35,6 @@
 					{
 						"activity": "limpiarGold",
 						"dependencyConditions": [
-							"Completed",
 							"Succeeded"
 						]
 					}
@@ -67,7 +66,6 @@
 					{
 						"activity": "limpiarGold",
 						"dependencyConditions": [
-							"Completed",
 							"Succeeded"
 						]
 					}
@@ -99,7 +97,6 @@
 					{
 						"activity": "limpiarGold",
 						"dependencyConditions": [
-							"Completed",
 							"Succeeded"
 						]
 					}
@@ -131,7 +128,6 @@
 					{
 						"activity": "limpiarGold",
 						"dependencyConditions": [
-							"Completed",
 							"Succeeded"
 						]
 					}
@@ -163,7 +159,6 @@
 					{
 						"activity": "limpiarGold",
 						"dependencyConditions": [
-							"Completed",
 							"Succeeded"
 						]
 					}
@@ -195,7 +190,6 @@
 					{
 						"activity": "limpiarGold",
 						"dependencyConditions": [
-							"Completed",
 							"Succeeded"
 						]
 					}
