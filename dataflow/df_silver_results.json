@@ -1,0 +1,318 @@
+{
+	"name": "df_silver_results",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_bronze_results",
+						"type": "DatasetReference"
+					},
+					"name": "srcResults"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "srcRaces"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_silver_drivers",
+						"type": "DatasetReference"
+					},
+					"name": "srcDrivers"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_silver_constructors",
+						"type": "DatasetReference"
+					},
+					"name": "srcConstructors"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_silver_quarantine_results",
+						"type": "DatasetReference"
+					},
+					"name": "sinkCuarentena"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_silver_results",
+						"type": "DatasetReference"
+					},
+					"name": "sinkSilverResults"
+				}
+			],
+			"transformations": [
+				{
+					"name": "carrerasValidas"
+				},
+				{
+					"name": "pilotosValidos"
+				},
+				{
+					"name": "construcotresValidos"
+				},
+				{
+					"name": "tipar"
+				},
+				{
+					"name": "buscarcarrera"
+				},
+				{
+					"name": "buscarPiloto"
+				},
+				{
+					"name": "BuscarConstructor"
+				},
+				{
+					"name": "motivo"
+				},
+				{
+					"name": "separar"
+				},
+				{
+					"name": "datosCuarentena"
+				},
+				{
+					"name": "columnasCuarentena"
+				},
+				{
+					"name": "columnas"
+				},
+				{
+					"name": "quitarDuplicados"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          resultId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          grid as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          positionOrder as string,",
+				"          points as string,",
+				"          laps as string,",
+				"          time as string,",
+				"          milliseconds as string,",
+				"          fastestLap as string,",
+				"          rank as string,",
+				"          fastestLapTime as string,",
+				"          fastestLapSpeed as string,",
+				"          statusId as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> srcResults",
+				"source(output(",
+				"          race_id as integer,",
+				"          season_year as integer,",
+				"          round_number as integer,",
+				"          circuit_id as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> srcRaces",
+				"source(output(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as integer,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> srcDrivers",
+				"source(output(",
+				"          constructor_id as integer,",
+				"          constructor_ref as string,",
+				"          constructor_name as string,",
+				"          nationality as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> srcConstructors",
+				"srcRaces select(mapColumn(",
+				"          chk_race_id = race_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> carrerasValidas",
+				"srcDrivers select(mapColumn(",
+				"          chk_driver_id = driver_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> pilotosValidos",
+				"srcConstructors select(mapColumn(",
+				"          chk_constructor_id = constructor_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> construcotresValidos",
+				"srcResults derive(raw_points = points,",
+				"          result_id = toInteger(trim(resultId)),",
+				"          race_id = toInteger(trim(raceId)),",
+				"          driver_id = toInteger(trim(driverId)),",
+				"          constructor_id = toInteger(trim(constructorId)),",
+				"          car_number = toInteger(trim(number)),",
+				"          grid_ = toInteger(trim(grid)),",
+				"          position_ = toInteger(trim(position)),",
+				"          position_text = trim(positionText),",
+				"          position_order = toInteger(trim(positionOrder)),",
+				"          points_ = toDecimal(trim(points), 6, 2),",
+				"          laps_ = toInteger(trim(laps)),",
+				"          race_time_ms = toLong(trim(milliseconds)),",
+				"          fastest_lap = toInteger(trim(fastestLap)),",
+				"          fastest_lap_rank = toInteger(trim(rank)),",
+				"          fastest_lap_speed_kph = toDecimal(trim(fastestLapSpeed), 6, 3),",
+				"          status_id = toInteger(trim(statusId)),",
+				"          fastest_lap_time = iif(isNull(fastestLapTime) || trim(fastestLapTime) == '' || upper(trim(fastestLapTime)) == 'NULL' || upper(trim(fastestLapTime)) == 'N/A', toString(null()), trim(fastestLapTime)),",
+				"          fastest_lap_ms = iif(!isNull(fastestLapTime) && instr(trim(fastestLapTime), ':') > 0, toInteger(split(trim(fastestLapTime), ':')[1]) * 60000 + toInteger(round(toFloat(split(trim(fastestLapTime), ':')[2]) * 1000)), toInteger(null()))) ~> tipar",
+				"tipar, carrerasValidas lookup(race_id == chk_race_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> buscarcarrera",
+				"buscarcarrera, pilotosValidos lookup(driver_id == chk_driver_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> buscarPiloto",
+				"buscarPiloto, construcotresValidos lookup(constructor_id == chk_constructor_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> BuscarConstructor",
+				"BuscarConstructor derive(quarantine_reason = case(isNull(result_id), 'RESULT_ID_INVALIDO', isNull(chk_race_id), 'RACE_ID_NO_EXISTE', isNull(chk_driver_id), 'DRIVER_ID_NO_EXISTE', isNull(chk_constructor_id), 'CONSTRUCTOR_ID_NO_EXISTE', isNull(points_), 'PUNTOS_NULOS', points_ < 0, 'PUNTOS_NEGATIVOS', toString(null()))) ~> motivo",
+				"motivo split(isNull(quarantine_reason),",
+				"     disjoint: false) ~> separar@(validos, rechazados)",
+				"separar@rechazados derive(raw_result_id = resultId,",
+				"          raw_race_id = raceId,",
+				"          raw_driver_id = driverId,",
+				"          raw_constructor_id = constructorId,",
+				"          {_source_file} = 'results.csv') ~> datosCuarentena",
+				"datosCuarentena select(mapColumn(",
+				"          raw_points,",
+				"          quarantine_reason,",
+				"          raw_result_id,",
+				"          raw_race_id,",
+				"          raw_driver_id,",
+				"          raw_constructor_id,",
+				"          {_source_file}",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> columnasCuarentena",
+				"separar@validos select(mapColumn(",
+				"          result_id,",
+				"          race_id,",
+				"          driver_id,",
+				"          constructor_id,",
+				"          car_number,",
+				"          grid = grid_,",
+				"          position = position_,",
+				"          position_text,",
+				"          position_order,",
+				"          points = points_,",
+				"          laps = laps_,",
+				"          race_time_ms,",
+				"          fastest_lap,",
+				"          fastest_lap_rank,",
+				"          fastest_lap_speed_kph,",
+				"          status_id,",
+				"          fastest_lap_time,",
+				"          fastest_lap_ms",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> columnas",
+				"columnas aggregate(groupBy(result_id),",
+				"     race_id = first(race_id),",
+				"          driver_id = first(driver_id),",
+				"          constructor_id = first(constructor_id),",
+				"          car_number = first(car_number),",
+				"          grid = first(grid),",
+				"          position = first(position),",
+				"          position_text = first(position_text),",
+				"          position_order = first(position_order),",
+				"          points = first(points),",
+				"          laps = first(laps),",
+				"          race_time_ms = first(race_time_ms),",
+				"          fastest_lap = first(fastest_lap),",
+				"          fastest_lap_rank = first(fastest_lap_rank),",
+				"          fastest_lap_time = first(fastest_lap_time),",
+				"          fastest_lap_ms = first(fastest_lap_ms),",
+				"          fastest_lap_speed_kph = first(fastest_lap_speed_kph),",
+				"          status_id = first(status_id)) ~> quitarDuplicados",
+				"columnasCuarentena sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sinkCuarentena",
+				"quitarDuplicados sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          result_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          car_number as integer,",
+				"          grid as integer,",
+				"          position as integer,",
+				"          position_text as string,",
+				"          position_order as integer,",
+				"          points as decimal(6,2),",
+				"          laps as integer,",
+				"          race_time_ms as long,",
+				"          fastest_lap as integer,",
+				"          fastest_lap_rank as integer,",
+				"          fastest_lap_time as string,",
+				"          fastest_lap_ms as integer,",
+				"          fastest_lap_speed_kph as decimal(6,3),",
+				"          status_id as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sinkSilverResults"
+			]
+		}
+	}
+}
