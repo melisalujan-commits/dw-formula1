@@ -1,0 +1,63 @@
+{
+	"name": "df_gold_dim_status",
+	"properties": {
+		"folder": {
+			"name": "gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_silver_status",
+						"type": "DatasetReference"
+					},
+					"name": "srcStatus"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_gold_dim_status",
+						"type": "DatasetReference"
+					},
+					"name": "sinkDimStatus"
+				}
+			],
+			"transformations": [
+				{
+					"name": "categorizar"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          status_id as integer,",
+				"          status_description as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> srcStatus",
+				"srcStatus derive(status_category = case(status_description == 'Finished' || startsWith(status_description, '+'), 'Finished', in(['Accident', 'Collision', 'Collision damage', 'Spun off', 'Fatal accident', 'Damage', 'Debris', 'Injured', 'Injury', 'Eye injury'], status_description), 'Accident', in(['Disqualified', 'Retired', 'Withdrew', 'Not classified', 'Did not qualify', 'Did not prequalify', '107% Rule', 'Excluded', 'Underweight', 'Safety concerns', 'Not restarted', 'Driver unwell', 'Illness', 'Physical', 'Safety'], status_description), 'Other', 'Mechanical'),",
+				"          is_finished_flag = status_description == 'Finished' || startsWith(status_description, '+')) ~> categorizar",
+				"categorizar sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          status_sk as integer,",
+				"          status_id as integer,",
+				"          status_description as string,",
+				"          status_category as string,",
+				"          is_finished_flag as boolean",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sinkDimStatus"
+			]
+		}
+	}
+}
