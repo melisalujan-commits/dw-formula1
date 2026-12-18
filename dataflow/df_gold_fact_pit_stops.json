@@ -57,7 +57,15 @@
 					"name": "dimCircuit"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_gold_fact_pit_stops",
+						"type": "DatasetReference"
+					},
+					"name": "sinkFactPitStops"
+				}
+			],
 			"transformations": [
 				{
 					"name": "equipoPorCarrera"
@@ -79,6 +87,33 @@
 				},
 				{
 					"name": "claveCircuito"
+				},
+				{
+					"name": "lkEquipo"
+				},
+				{
+					"name": "conEquipo"
+				},
+				{
+					"name": "lkDatosCarrera"
+				},
+				{
+					"name": "lkCarrera"
+				},
+				{
+					"name": "lkPiloto"
+				},
+				{
+					"name": "lkConstructor"
+				},
+				{
+					"name": "lkCircuito"
+				},
+				{
+					"name": "calcular"
+				},
+				{
+					"name": "columnasFinales"
 				}
 			],
 			"scriptLines": [
@@ -227,7 +262,71 @@
 				"          k_circuit_id = circuit_id",
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> claveCircuito"
+				"     skipDuplicateMapOutputs: true) ~> claveCircuito",
+				"srcPitStops, equipo lookup(driver_id == r_driver_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lkEquipo",
+				"lkEquipo filter(!isNull(r_constructor_id)) ~> conEquipo",
+				"conEquipo, datosCarrera lookup(race_id == c_race_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lkDatosCarrera",
+				"lkDatosCarrera, claveCarrera lookup(race_id == k_race_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lkCarrera",
+				"lkCarrera, clavePiloto lookup(driver_id == k_driver_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lkPiloto",
+				"lkPiloto, claveConstructor lookup(r_constructor_id == k_constructor_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lkConstructor",
+				"lkConstructor, claveCircuito lookup(c_circuit_id == k_circuit_id,",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lkCircuito",
+				"lkCircuito derive(date_sk = toInteger(toString(race_date, 'yyyyMMdd')),",
+				"          stop_number = toShort(stop_number),",
+				"          lap_number = toShort(lap_number)) ~> calcular",
+				"calcular select(mapColumn(",
+				"          stop_number,",
+				"          lap_number,",
+				"          duration_ms,",
+				"          duration_sec,",
+				"          race_sk,",
+				"          driver_sk,",
+				"          constructor_sk,",
+				"          circuit_sk,",
+				"          date_sk",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> columnasFinales",
+				"columnasFinales sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          pit_stop_sk as long,",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          duration_ms as integer,",
+				"          duration_sec as decimal(8,3),",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sinkFactPitStops"
 			]
 		}
 	}
