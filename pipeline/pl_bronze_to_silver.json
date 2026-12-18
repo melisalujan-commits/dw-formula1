@@ -51,7 +51,7 @@
 				}
 			},
 			{
-				"name": "Data flow3",
+				"name": "SilverDrivers",
 				"type": "ExecuteDataFlow",
 				"dependsOn": [],
 				"policy": {
@@ -75,7 +75,7 @@
 				}
 			},
 			{
-				"name": "Data flow4",
+				"name": "SilverConstructors",
 				"type": "ExecuteDataFlow",
 				"dependsOn": [],
 				"policy": {
@@ -99,7 +99,7 @@
 				}
 			},
 			{
-				"name": "Data flow5",
+				"name": "SilverStatus",
 				"type": "ExecuteDataFlow",
 				"dependsOn": [],
 				"policy": {
@@ -137,6 +137,49 @@
 				"typeProperties": {
 					"dataflow": {
 						"referenceName": "df_silver_pit_stops",
+						"type": "DataFlowReference"
+					},
+					"compute": {
+						"coreCount": 8,
+						"computeType": "General"
+					},
+					"traceLevel": "Fine"
+				}
+			},
+			{
+				"name": "SilverResults",
+				"type": "ExecuteDataFlow",
+				"dependsOn": [
+					{
+						"activity": "SilverRaces",
+						"dependencyConditions": [
+							"Completed"
+						]
+					},
+					{
+						"activity": "SilverDrivers",
+						"dependencyConditions": [
+							"Completed"
+						]
+					},
+					{
+						"activity": "SilverConstructors",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataflow": {
+						"referenceName": "df_silver_results",
 						"type": "DataFlowReference"
 					},
 					"compute": {
